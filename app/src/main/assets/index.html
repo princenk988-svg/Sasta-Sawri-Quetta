@@ -82,4 +82,171 @@ render=function(){
   }
 };
 render();
+let verifiedPhone = null;
+let pendingLogin = null;
+
+function authSend(action, data = {}) {
+  if (!window.AndroidAuth) {
+    alert('Firebase authentication unavailable');
+    return false;
+  }
+
+  AndroidAuth.postMessage(
+    JSON.stringify({action, ...data})
+  );
+  return true;
+}
+
+function user() {
+  if (!verifiedPhone) return null;
+
+  if (state.current[state.role] !== verifiedPhone)
+    return null;
+
+  return state.users[
+    state.role + ':' + verifiedPhone
+  ];
+}
+
+function login(e) {
+  e.preventDefault();
+
+  if (pendingLogin) return;
+
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+
+  if (!/^03\d{9}$/.test(phone)) {
+    alert('Enter valid mobile number');
+    return;
+  }
+
+  pendingLogin = {
+    name,
+    phone,
+    role: state.role,
+    bike: document.getElementById('bike')?.value || null
+  };
+
+  if (!authSend('sendOTP', {phone})) {
+    pendingLogin = null;
+  }
+}
+
+function verifyCode() {
+  const code = document.getElementById('otpCode').value.trim();
+
+  if (!/^\d{6}$/.test(code)) {
+    alert('Enter 6-digit OTP');
+    return;
+  }
+
+  authSend('verifyOTP', {code});
+}
+
+function logout() {
+  stopGPS();
+  verifiedPhone = null;
+  pendingLogin = null;
+  state.current = {};
+  save();
+  authSend('logout');
+  render();
+}
+
+function setRole(r) {
+  if (pendingLogin) {
+    alert('Complete OTP verification first');
+    return;
+  }
+
+  stopGPS();
+  state.role = r;
+  save();
+  render();
+}
+
+window.onFirebaseAuth = function(event, value) {
+
+  if (event === 'otpSent' && pendingLogin) {
+    el().innerHTML = `
+      <section class="card">
+        <h2>OTP Verification</h2>
+        <p>Enter the 6-digit SMS code.</p>
+        <input id="otpCode"
+          inputmode="numeric"
+          maxlength="6"
+          placeholder="Enter OTP">
+        <button onclick="verifyCode()">
+          Verify OTP
+        </button>
+        <button class="secondary" onclick="logout()">
+          Cancel
+        </button>
+      </section>`;
+  }
+
+  if (event === 'verified') {
+    const phone = String(value).replace(/^\+92/, '0');
+
+    if (!/^03\d{9}$/.test(phone)) return;
+
+    verifiedPhone = phone;
+
+    if (pendingLogin && pendingLogin.phone === phone) {
+      const p = pendingLogin;
+
+      state.users[p.role + ':' + phone] = {
+        name: p.name,
+        phone,
+        bike: p.bike
+      };
+
+      state.current[p.role] = phone;
+      state.role = p.role;
+      pendingLogin = null;
+    }
+
+    save();
+    render();
+  }
+
+  if (event === 'error') {
+    alert(value);
+
+    if (!document.getElementById('otpCode')) {
+      pendingLogin = null;
+      render();
+    }
+  }
+
+  if (event === 'logout') {
+    verifiedPhone = null;
+    pendingLogin = null;
+    state.current = {};
+    save();
+    render();
+  }
+};
+
+const otpRender = render;
+
+render = function() {
+  otpRender();
+
+  if (!user()) {
+    const note = el().querySelector('.muted');
+    if (note) {
+      note.textContent =
+        'Verify your mobile number using Firebase SMS OTP.';
+    }
+
+    const button = el().querySelector('button[type="submit"]');
+    if (button) button.textContent = 'Send OTP';
+  }
+};
+
+render();
+authSend('session');
+
 </script></body></html>
