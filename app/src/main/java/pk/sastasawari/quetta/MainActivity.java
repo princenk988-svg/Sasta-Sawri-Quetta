@@ -35,21 +35,52 @@ public class MainActivity extends Activity {
                 return loader.shouldInterceptRequest(request.getUrl());
             }
         });
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                if (!"https://appassets.androidplatform.net".equals(origin)) {
-                    callback.invoke(origin, false, false); return;
-                }
-                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                    checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                    callback.invoke(origin, true, false);
-                } else {
-                    pendingCallback = callback; pendingOrigin = origin;
-                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
-                }
-            }
-        });
-        webView.loadUrl(HOME);
+      
+webView.setWebChromeClient(new WebChromeClient() {
+    @Override
+    public void onGeolocationPermissionsShowPrompt(
+            String origin,
+            GeolocationPermissions.Callback callback) {
+
+        android.net.Uri uri = android.net.Uri.parse(origin);
+
+        boolean trusted =
+                "https".equalsIgnoreCase(uri.getScheme()) &&
+                "appassets.androidplatform.net"
+                        .equalsIgnoreCase(uri.getHost());
+
+        if (!trusted) {
+            callback.invoke(origin, false, false);
+            return;
+        }
+
+        boolean fine = checkSelfPermission(
+                Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+
+        boolean coarse = checkSelfPermission(
+                Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+
+        if (fine || coarse) {
+            callback.invoke(origin, true, false);
+        } else {
+            pendingCallback = callback;
+            pendingOrigin = origin;
+
+            requestPermissions(
+                    new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    },
+                    LOCATION_REQUEST
+            );
+        }
+    }
+});
+
+webView.loadUrl(HOME);
+  
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
