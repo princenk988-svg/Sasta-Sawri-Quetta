@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "80047159972",
+    "firebase_url": "https://sasta-sawri-quetta-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "sasta-sawri-quetta",
+    "storage_bucket": "sasta-sawri-quetta.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80047159972:android:30d3850cdaacda6b420431",
+        "android_client_info": {
+          "package_name": "pk.sastasawari.quetta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcZCY79NpbyYiKNwgj2nEBgfE5D65FO0o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
