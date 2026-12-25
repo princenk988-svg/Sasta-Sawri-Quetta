@@ -20,5 +20,5 @@ function startGPS(){if(!navigator.geolocation){mapMessage('Geolocation not suppo
 function stopGPS(){if(gpsWatch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;mapMessage('GPS tracking stopped.')}}
 function useGPSPickup(){if(!gpsPoint){mapMessage('Tap My Location first to obtain GPS');return}pickupPoint=[...gpsPoint];drawPoints();estimate();mapMessage('GPS location selected as pickup')}
 function clearMap(){if(map){map.remove();map=null}}
-const originalRender=render;render=function(){clearMap();originalRender();if(user()&&state.role==='customer'){estimate();initMap()}};render();
+const originalRender=render;render=function(){clearMap();originalRender();if(user()&&state.role==='customer'){estimate();initMap()}};const originalRender=render;render=function(){clearMap();originalRender();if(user()&&state.role==='customer'){estimate();initMap()}};render();
 </script></body></html>
